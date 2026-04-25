@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}{{ video.title }} - 百大UP美食推荐系统{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('main.search') }}">搜索</a></li>
+            <li class="breadcrumb-item active">{{ video.title[:30] }}{% if video.title|length > 30 %}...{% endif %}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                {% if video.cover %}
+                <div class="position-relative">
+                    <img src="{{ video.cover }}" class="card-img-top" alt="{{ video.title }}" 
+                         style="height: 400px; object-fit: cover;">
+                    <div class="position-absolute top-50 start-50 translate-middle">
+                        <a href="https://www.bilibili.com/video/{{ video.bvid }}" target="_blank" 
+                           class="btn btn-primary btn-lg rounded-circle" 
+                           style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; background: rgba(251, 114, 153, 0.9); border: none;">
+                            <i class="bi bi-play-fill display-4"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h1 class="h4 fw-bold mb-3">{{ video.title }}</h1>
+                    
+                    {% if up_user %}
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        {% if up_user.avatar %}
+                        <img src="{{ up_user.avatar }}" alt="{{ up_user.name }}" 
+                             style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+                        {% else %}
+                        <div style="width: 48px; height: 48px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-person text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h6 class="fw-bold mb-0">{{ up_user.name }}</h6>
+                            {% if up_user.follower_count %}
+                            <small class="text-muted">{{ up_user.follower_count }} 粉丝</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <div class="h3 fw-bold text-primary mb-0">{{ video.view_count|default(0) }}</div>
+                                    <small class="text-muted">播放</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <div class="h3 fw-bold text-primary mb-0">{{ video.like_count|default(0) }}</div>
+                                    <small class="text-muted">点赞</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <div class="h3 fw-bold text-primary mb-0">{{ video.danmaku_count|default(0) }}</div>
+                                    <small class="text-muted">弹幕</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <div class="h3 fw-bold text-primary mb-0">{{ video.comment_count|default(0) }}</div>
+                                    <small class="text-muted">评论</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if video.description %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-2"><i class="bi bi-file-text"></i> 视频简介</h6>
+                        <p class="text-muted mb-0">{{ video.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if video.publish_time %}
+                    <div class="text-muted small">
+                        <i class="bi bi-calendar"></i> 发布时间: {{ video.publish_time.strftime('%Y-%m-%d') }}
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <a href="https://www.bilibili.com/video/{{ video.bvid }}" target="_blank" 
+                           class="btn btn-primary" style="background: linear-gradient(135deg, #fb7299, #23ade5); border: none;">
+                            <i class="bi bi-box-arrow-up-right"></i> 在B站观看
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-egg-fried"></i> 视频中提到的餐厅 ({{ restaurants|length }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if restaurants %}
+                    <div class="list-group list-group-flush">
+                        {% for item in restaurants %}
+                        <div class="list-group-item px-0 py-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold mb-1">
+                                        <a href="{{ url_for('main.restaurant_detail', id=item.restaurant.id) }}" 
+                                           class="text-decoration-none text-dark">
+                                            {{ item.restaurant.name }}
+                                        </a>
+                                    </h6>
+                                    <div class="d-flex gap-2 flex-wrap mb-2">
+                                        {% if item.restaurant.city %}
+                                        <span class="city-tag">{{ item.restaurant.city }}</span>
+                                        {% endif %}
+                                        {% if item.restaurant.cuisine %}
+                                        <span class="cuisine-tag">{{ item.restaurant.cuisine }}</span>
+                                        {% endif %}
+                                        {% if item.restaurant.avg_price %}
+                                        <span class="price-tag">¥{{ item.restaurant.avg_price }}/人</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if item.restaurant.address %}
+                                    <p class="text-muted small mb-0">
+                                        <i class="bi bi-geo-alt"></i> {{ item.restaurant.address[:40] }}{% if item.restaurant.address|length > 40 %}...{% endif %}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                                <div class="text-end">
+                                    <span class="hot-badge">提及 {{ item.mention_count }} 次</span>
+                                    <div class="mt-2">
+                                        <small class="text-muted">热度</small>
+                                        <div class="fw-bold text-primary">{{ "%.1f"|format(item.restaurant.hot_score * 100) }}分</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">该视频暂未提取到餐厅信息</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 80px;">
+                <div class="card-header bg-white">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-info-circle"></i> 视频信息</h6>
+                </div>
+                <div class="card-body">
+                    {% if video.duration %}
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">视频时长</small>
+                        <div class="fw-bold">{{ video.duration // 60 }}:{{ '%02d'|format(video.duration % 60) }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if video.collect_count %}
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">收藏数</small>
+                        <div class="fw-bold">{{ video.collect_count }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if video.share_count %}
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">分享数</small>
+                        <div class="fw-bold">{{ video.share_count }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="https://www.bilibili.com/video/{{ video.bvid }}" target="_blank" 
+                           class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #fb7299, #23ade5); border: none;">
+                            <i class="bi bi-box-arrow-up-right"></i> 在B站观看
+                        </a>
+                        {% if up_user %}
+                        <a href="https://space.bilibili.com/{{ up_user.mid }}" target="_blank" 
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-person"></i> 查看UP主主页
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
