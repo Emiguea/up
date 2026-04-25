@@ -11,6 +11,8 @@
             --primary-color: #fb7299;
             --secondary-color: #23ade5;
             --bg-light: #f8f9fa;
+            --navbar-height: 56px;
+            --sidebar-top-offset: calc(var(--navbar-height) + 16px);
         }
         
         body {
@@ -123,6 +125,34 @@
         
         .rating-star {
             color: #ffc107;
+        }
+        
+        .sidebar-sticky {
+            position: sticky;
+            top: var(--sidebar-top-offset);
+            z-index: 100;
+        }
+        
+        .navbar {
+            z-index: 1020;
+        }
+        
+        @media (max-width: 991.98px) {
+            .sidebar-sticky {
+                position: static;
+                top: auto;
+            }
+        }
+        
+        @media (max-width: 767.98px) {
+            :root {
+                --navbar-height: auto;
+            }
+            
+            .container {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
         }
     </style>
     {% block extra_css %}{% endblock %}
