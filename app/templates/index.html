@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 百大UP美食推荐系统{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="bi bi-egg-fried"></i> 百大UP美食推荐
+                </h1>
+                <p class="lead mb-4">
+                    基于B站百大UP主美食探店视频，智能提取餐厅信息，计算热度权重，为您推荐最热门的美食店铺。
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('main.search') }}" class="btn btn-light btn-lg">
+                        <i class="bi bi-search"></i> 开始探索
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <h3 class="display-5 fw-bold">{{ restaurants|length }}</h3>
+                            <p class="mb-0">已收录餐厅</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <h3 class="display-5 fw-bold">{{ cities|length }}</h3>
+                            <p class="mb-0">覆盖城市</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="search-box mb-5">
+        <form action="{{ url_for('main.search') }}" method="get">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <input type="text" name="keyword" class="form-control form-control-lg" 
+                           placeholder="搜索餐厅名称..." value="">
+                </div>
+                <div class="col-md-2">
+                    <select name="city" class="form-select form-select-lg">
+                        <option value="">所有城市</option>
+                        {% for city in cities %}
+                        <option value="{{ city }}">{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-lg w-100" 
+                            style="background: linear-gradient(135deg, #fb7299, #23ade5); border: none;">
+                        <i class="bi bi-search"></i> 搜索
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if restaurants %}
+    <div class="mb-4">
+        <h3 class="fw-bold mb-3">
+            <i class="bi bi-fire text-danger"></i> 热门推荐 TOP{{ restaurants|length }}
+        </h3>
+        <div class="row g-4">
+            {% for restaurant in restaurants %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card restaurant-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <span class="hot-badge me-2">TOP {{ loop.index }}</span>
+                                {% if restaurant.city %}
+                                <span class="city-tag">{{ restaurant.city }}</span>
+                                {% endif %}
+                            </div>
+                            {% if restaurant.avg_price %}
+                            <span class="price-tag">¥{{ restaurant.avg_price }}/人</span>
+                            {% endif %}
+                        </div>
+                        
+                        <h5 class="card-title fw-bold mb-2">
+                            <a href="{{ url_for('main.restaurant_detail', id=restaurant.id) }}" 
+                               class="text-decoration-none text-dark">
+                                {{ restaurant.name }}
+                            </a>
+                            {% set restaurant_alerts = alerts_by_restaurant.get(restaurant.id, []) %}
+                            {% if restaurant_alerts %}
+                                {% for alert in restaurant_alerts %}
+                                    {% if alert.alert_level == 'critical' %}
+                                    <span class="alert-badge-critical ms-1" title="{{ alert.alert_title }}">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> 争议
+                                    </span>
+                                    {% elif alert.alert_level == 'high' %}
+                                    <span class="alert-badge-high ms-1" title="{{ alert.alert_title }}">
+                                        <i class="bi bi-exclamation-circle-fill"></i> 高风险
+                                    </span>
+                                    {% elif alert.alert_level == 'medium' %}
+                                    <span class="alert-badge-medium ms-1" title="{{ alert.alert_title }}">
+                                        <i class="bi bi-exclamation-circle"></i> 中等
+                                    </span>
+                                    {% else %}
+                                    <span class="alert-badge-low ms-1" title="{{ alert.alert_title }}">
+                                        <i class="bi bi-info-circle"></i> 提醒
+                                    </span>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        </h5>
+                        
+                        {% if restaurant.cuisine %}
+                        <span class="cuisine-tag">{{ restaurant.cuisine }}</span>
+                        {% endif %}
+                        
+                        {% if restaurant.address %}
+                        <p class="text-muted small mt-2 mb-0">
+                            <i class="bi bi-geo-alt"></i> {{ restaurant.address[:30] }}{% if restaurant.address|length > 30 %}...{% endif %}
+                        </p>
+                        {% endif %}
+                        
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>热度指数</span>
+                                <span class="fw-bold text-primary">{{ "%.2f"|format(restaurant.hot_score * 100) }}分</span>
+                            </div>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: {{ restaurant.hot_score * 100 }}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 d-flex justify-content-between text-muted small">
+                            <span><i class="bi bi-play-circle"></i> {{ restaurant.total_view_count|default(0) }}</span>
+                            <span><i class="bi bi-hand-thumbs-up"></i> {{ restaurant.total_like_count|default(0) }}</span>
+                            <span><i class="bi bi-chat"></i> {{ restaurant.mention_count|default(0) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-emoji-smile-upside-down display-1 text-muted"></i>
+        <p class="mt-3 text-muted">暂无数据，请先运行爬虫采集数据</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
