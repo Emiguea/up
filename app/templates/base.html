@@ -154,6 +154,199 @@
                 padding-right: 12px;
             }
         }
+        
+        .alert-badge-critical {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        .alert-badge-high {
+            background: linear-gradient(135deg, #fd7e14, #e8590c);
+            color: white;
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        .alert-badge-medium {
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+            color: #212529;
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        .alert-badge-low {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .sentiment-bar {
+            height: 24px;
+            background: #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .sentiment-bar-positive {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            border-radius: 12px 0 0 12px;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        
+        .sentiment-bar-negative {
+            height: 100%;
+            background: linear-gradient(90deg, #dc3545, #fd7e14);
+            border-radius: 0 12px 12px 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        
+        .sentiment-label {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .sentiment-label-positive {
+            left: 8px;
+        }
+        
+        .sentiment-label-negative {
+            right: 8px;
+        }
+        
+        .platform-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .platform-bilibili {
+            background: #fb7299;
+            color: white;
+        }
+        
+        .platform-xiaohongshu {
+            background: #ff2442;
+            color: white;
+        }
+        
+        .platform-dianping {
+            background: #ff6600;
+            color: white;
+        }
+        
+        .controversy-alert-card {
+            border-left: 4px solid #dc3545;
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.05), rgba(253, 126, 20, 0.05));
+        }
+        
+        .controversy-alert-card.high {
+            border-left-color: #fd7e14;
+        }
+        
+        .controversy-alert-card.medium {
+            border-left-color: #ffc107;
+        }
+        
+        .controversy-alert-card.low {
+            border-left-color: #17a2b8;
+        }
+        
+        .keyword-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin: 2px;
+        }
+        
+        .keyword-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .keyword-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .keyword-neutral {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .risk-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .risk-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .risk-dot-high {
+            background: #dc3545;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .risk-dot-medium {
+            background: #ffc107;
+        }
+        
+        .risk-dot-low {
+            background: #28a745;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            padding: 0.75rem 1rem;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #fb7299;
+            border-bottom: 2px solid #fb7299;
+            background: transparent;
+        }
+        
+        .nav-tabs {
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .tab-content {
+            padding-top: 1rem;
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>

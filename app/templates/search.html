@@ -94,6 +94,28 @@
                            class="text-decoration-none text-dark">
                             {{ restaurant.name }}
                         </a>
+                        {% set restaurant_alerts = alerts_by_restaurant.get(restaurant.id, []) %}
+                        {% if restaurant_alerts %}
+                            {% for alert in restaurant_alerts %}
+                                {% if alert.alert_level == 'critical' %}
+                                <span class="alert-badge-critical ms-1" title="{{ alert.alert_title }}">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> 争议
+                                </span>
+                                {% elif alert.alert_level == 'high' %}
+                                <span class="alert-badge-high ms-1" title="{{ alert.alert_title }}">
+                                    <i class="bi bi-exclamation-circle-fill"></i> 高风险
+                                </span>
+                                {% elif alert.alert_level == 'medium' %}
+                                <span class="alert-badge-medium ms-1" title="{{ alert.alert_title }}">
+                                    <i class="bi bi-exclamation-circle"></i> 中等
+                                </span>
+                                {% else %}
+                                <span class="alert-badge-low ms-1" title="{{ alert.alert_title }}">
+                                    <i class="bi bi-info-circle"></i> 提醒
+                                </span>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
                     </h5>
                     
                     {% if restaurant.cuisine %}

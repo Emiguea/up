@@ -1,5 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for
-from app.models import Restaurant, Video, UpUser, VideoRestaurant, UserFeedback
+from app.models import (
+    Restaurant, Video, UpUser, VideoRestaurant, UserFeedback,
+    CrossPlatformStats, ControversyAlert, XiaohongshuPost, DianpingReview
+)
 from app import db
 
 main_bp = Blueprint('main', __name__)
@@ -10,9 +13,22 @@ def index():
     cities = db.session.query(Restaurant.city).distinct().all()
     cities = [c[0] for c in cities if c[0]]
     
+    restaurant_ids = [r.id for r in restaurants]
+    active_alerts = ControversyAlert.query.filter(
+        ControversyAlert.restaurant_id.in_(restaurant_ids),
+        ControversyAlert.is_active == True
+    ).all()
+    
+    alerts_by_restaurant = {}
+    for alert in active_alerts:
+        if alert.restaurant_id not in alerts_by_restaurant:
+            alerts_by_restaurant[alert.restaurant_id] = []
+        alerts_by_restaurant[alert.restaurant_id].append(alert)
+    
     return render_template('index.html', 
                          restaurants=restaurants,
-                         cities=cities)
+                         cities=cities,
+                         alerts_by_restaurant=alerts_by_restaurant)
 
 @main_bp.route('/search')
 def search():
@@ -46,13 +62,29 @@ def search():
     cities = db.session.query(Restaurant.city).distinct().all()
     cities = [c[0] for c in cities if c[0]]
     
+    restaurant_ids = [r.id for r in restaurants]
+    if restaurant_ids:
+        active_alerts = ControversyAlert.query.filter(
+            ControversyAlert.restaurant_id.in_(restaurant_ids),
+            ControversyAlert.is_active == True
+        ).all()
+        
+        alerts_by_restaurant = {}
+        for alert in active_alerts:
+            if alert.restaurant_id not in alerts_by_restaurant:
+                alerts_by_restaurant[alert.restaurant_id] = []
+            alerts_by_restaurant[alert.restaurant_id].append(alert)
+    else:
+        alerts_by_restaurant = {}
+    
     return render_template('search.html',
                          restaurants=restaurants,
                          cities=cities,
                          current_city=city,
                          current_cuisine=cuisine,
                          current_price_range=price_range,
-                         current_keyword=keyword)
+                         current_keyword=keyword,
+                         alerts_by_restaurant=alerts_by_restaurant)
 
 @main_bp.route('/restaurant/<int:id>')
 def restaurant_detail(id):
@@ -76,10 +108,30 @@ def restaurant_detail(id):
         restaurant_id=id
     ).order_by(UserFeedback.created_at.desc()).all()
     
+    cross_platform_stats = CrossPlatformStats.query.filter_by(restaurant_id=id).first()
+    
+    active_alerts = ControversyAlert.query.filter_by(
+        restaurant_id=id,
+        is_active=True
+    ).order_by(ControversyAlert.alert_level.desc()).all()
+    
+    xhs_posts = XiaohongshuPost.query.filter_by(restaurant_id=id).order_by(
+        XiaohongshuPost.publish_time.desc()
+    ).limit(10).all()
+    
+    dp_reviews = DianpingReview.query.filter_by(restaurant_id=id).order_by(
+        DianpingReview.publish_time.desc()
+    ).limit(10).all()
+    
     return render_template('restaurant.html',
                          restaurant=restaurant,
                          videos=videos,
-                         feedbacks=feedbacks)
+                         feedbacks=feedbacks,
+                         cross_platform_stats=cross_platform_stats,
+                         active_alerts=active_alerts,
+                         has_active_alert=len(active_alerts) > 0,
+                         xhs_posts=xhs_posts,
+                         dp_reviews=dp_reviews)
 
 @main_bp.route('/video/<bvid>')
 def video_detail(bvid):
